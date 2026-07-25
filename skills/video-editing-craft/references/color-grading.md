@@ -50,6 +50,49 @@ Audiences instantly read "wrong" skin. Protect it: after a look, check faces sti
 
 The professional way to make 50 shots share one look is **not** to hand-grade each. Establish the look once (in the GUI, or as a `.cube` LUT), then `avfilter.lut3d av.file=look.cube` across every clip. Taste stays with the human (build the look once); the machine replays it everywhere — same principle as a darktable style for photos. Always **balance + match first**, *then* the LUT, or the shared look amplifies the mismatches underneath it.
 
+## Data-driven auto-grade (a safe neutral starting point, not a look)
+
+Before any creative grade, you can let the footage measure itself and apply a
+*bounded, conservative* technical correction — the automated version of the
+balance + primary steps. Measure the frame's statistics with `signalstats`, then
+nudge toward neutral. The discipline that makes this safe: **bound every move**
+(≈ ±8%, contrast ~0.94–1.08) so auto-grade only ever cleans up, never restyles —
+a wild auto-grade is worse than none.
+
+```bash
+# read per-frame luma/saturation stats (sample ~10 frames across the clip)
+"$FF" -i in.mp4 -vf "signalstats,metadata=print:file=-" -frames:v 300 -f null - 2>&1 \
+  | grep -E "lavfi.signalstats.(YAVG|YMIN|YMAX|SATAVG)"
+```
+Turn the readings into a small correction: if `YAVG` sits low, lift brightness a
+touch; if `YMAX−YMIN` is narrow (flat, low-contrast — typical of log/flat
+profiles), add a little contrast; if `SATAVG` is low, a small vibrance bump.
+Clamp each to the bounded range and apply through `avfilter.eq` /
+`avfilter.vibrance` (still `av.` prefixed). This is exactly the move that rescues
+a flat D-Log/S-Log clip to a neutral baseline before you place the look — and it
+maps one-to-one onto a darktable exposure/contrast auto-preset for stills.
+
+## HDR → SDR: the washed-out iPhone/mirrorless failure mode
+
+Footage shot HDR (iPhone Dolby Vision, many mirrorless HLG/PQ profiles) looks
+**grey, flat, and desaturated** when dropped onto an SDR timeline and exported —
+because the HDR signal was never tonemapped down. Detect it from the container:
+
+```bash
+"$FFP" -v error -select_streams v:0 \
+  -show_entries stream=color_transfer,color_primaries,color_space -of default=nw=1 in.mp4
+```
+`color_transfer` of `smpte2084` (PQ) or `arib-std-b67` (HLG) = HDR source →
+tonemap it *before* grading, or every grade fights a broken base:
+
+```bash
+-vf "zscale=t=linear:npl=100,tonemap=hable,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
+```
+(`tonemap=hable` is a good default; `mobius` preserves more highlight detail.)
+Note: a container tag can also *lie* the other way — footage tagged `bt709` that
+is actually log (DJI D-Log M is the classic case). Trust an A/B test on one
+reference frame over the tag when the image looks flat but the tag says SDR.
+
 ## Pitfalls
 - **Oversaturation** — the most common amateur tell. Pull back; use `vibrance` over `saturation`.
 - **Crushed blacks / blown highlights** — lost detail you can't recover. Check the waveform.

@@ -11,6 +11,25 @@ To find the frame, you need frame accuracy. Convert seconds→frames with the so
 "$MELT" clip.mp4 in=<startframe> out=<endframe> -consumer avformat:out.mp4 vcodec=libx264 crf=18 acodec=aac
 ```
 
+## Auto-finding cut points in continuous footage (scene detection)
+
+For a long uncut take or a screen-recording where you need to find where the
+content actually changes, let ffmpeg score inter-frame difference instead of
+scrubbing by hand. It reads out a timestamp every time the frame changes more
+than a threshold:
+
+```bash
+"$FF" -i in.mp4 -vf "select='gt(scene,0.3)',metadata=print:file=-" -an -f null - 2>&1 \
+  | grep -E "pts_time|scene_score"
+```
+Threshold guide: **0.2** sensitive (catches subtle changes, more false hits),
+**0.3** balanced, **0.45** conservative (only hard cuts / big motion). Enforce a
+minimum spacing (e.g. drop hits closer than ~0.4s) so one busy moment doesn't
+spray cuts. These are *candidate* boundaries — the machine finds where something
+changed; you still apply the Rule of Six below to decide which are real cuts and
+exactly which frame. Pull an evidence frame ±0.2s around each hit into a contact
+sheet to eyeball before committing.
+
 ## Walter Murch's Rule of Six — how to choose a cut point
 
 When deciding where to cut, satisfy these in priority order (the percentages are Murch's weighting of what makes a cut "right"):

@@ -15,4 +15,20 @@ Third-party material adapted:
     That project's Remotion motion-graphics machinery is not included; only the
     beat-analysis and sound-design methodology informed the two files above.
 
+  Export-QA, auto-grade, scene-detection and HDR→SDR methodology
+    Techniques (ffmpeg/ffprobe recipes are facts, not code copied) were learned
+    from and rewritten clean-room for this stack, informed by:
+      - video-use (MIT, Browser Use) — https://github.com/browser-use/video-use
+        signalstats-driven bounded auto-grade; decode-back self-eval; HDR→SDR
+        tonemap detection; two-pass loudnorm finishing.
+      - video-production-skills (no license stated; ideas only, no code taken)
+        the decode-per-frame verification discipline (MAE/PSNR/SSIM,
+        codec-baseline subtraction, frame-exact range addressing).
+      - OpenChatCut (AGPL-3.0; its bundled agent skills GPL-3.0 — method only,
+        no code or skill files copied)
+        export-QA detector recipes (black/freeze/silence/volume + contact sheet
+        at cuts) and the scene-detection recipe.
+    Only the underlying ffmpeg/ffprobe techniques informed the reference bodies;
+    no source code, TSX/TS, or SKILL.md files from these projects were copied.
+
 Everything else is original.

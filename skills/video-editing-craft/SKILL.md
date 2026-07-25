@@ -32,7 +32,7 @@ Picture-lock before you polish. Do not grade or sound-design a cut that may stil
 6. **Sound pass.** In order: dialogue/VO clarity → music (chosen for the emotion, ducked under voice) → SFX/emphasis → ambience/room tone → final mix to a platform loudness target. → `references/audio-mixing.md`.
 7. **Color pass.** In order: balance (neutralize) → primary (exposure/contrast) → match shots to each other → secondary (skin, sky, isolated fixes) → the look. → `references/color-grading.md`.
 8. **Titles & graphics.** Lower-thirds, captions, end cards — legible, on-brand, inside safe areas, never fighting the footage. → `references/composition-reframe.md` (safe areas) + `references/delivery-specs.md` (captions).
-9. **Deliver.** Reframe per platform if needed, confirm aspect/safe-area/loudness/caption requirements for the target, QC, render at source quality. → `references/delivery-specs.md` + `references/composition-reframe.md`.
+9. **Deliver.** Reframe per platform if needed, confirm aspect/safe-area/loudness/caption requirements for the target, render at source quality — then **QC the rendered file, don't trust the exit code**: decode it back and check streams/black/freeze/silence/loudness + a contact sheet at every cut. → `references/delivery-specs.md` + `references/composition-reframe.md` + `references/export-qa.md`.
 
 ## Routing — judgment here, execution in the tool skills
 
@@ -45,6 +45,7 @@ Picture-lock before you polish. Do not grade or sound-design a cut that may stil
 | Dialogue clarity, loudness, music ducking, ambience | `references/audio-mixing.md` | ffmpeg `loudnorm`/`afftdn`/sidechain; melt audio tracks |
 | Framing, shot sizes, horizontal↔vertical reframe | `references/composition-reframe.md` | melt `avfilter.crop` + profile (see kdenlive `references/mlt-xml.md`) |
 | Platform specs, aspect, safe areas, captions, codec intent | `references/delivery-specs.md` | `mlt-render.sh` presets; ffmpeg subtitle burn-in |
+| QC the finished render — verify it's actually correct | `references/export-qa.md` | ffprobe + `blackdetect`/`freezedetect`/`silencedetect`/`volumedetect`; PSNR/SSIM; contact sheet at cuts |
 
 Each reference encodes the craft *and* points at the exact command on this machine's stack. Load only the reference(s) the current pass needs — they're written to stand alone.
 
