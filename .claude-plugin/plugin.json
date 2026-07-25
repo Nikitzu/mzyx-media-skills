@@ -1,0 +1,21 @@
+{
+  "name": "mzyx-media-skills",
+  "description": "Own Claude Code skill set for headless photo and video editing — editorial craft plus the Kdenlive/melt/ffmpeg and darktable tool layers. Real-footage cutting, beat sync, sound design, color grading, batch RAW develop.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Nikitzu",
+    "email": "nikita.zhuykov@proton.me"
+  },
+  "homepage": "https://github.com/Nikitzu/mzyx-media-skills",
+  "repository": "https://github.com/Nikitzu/mzyx-media-skills",
+  "license": "MIT",
+  "keywords": [
+    "video-editing",
+    "photo-editing",
+    "kdenlive",
+    "ffmpeg",
+    "darktable",
+    "beat-sync",
+    "color-grading"
+  ]
+}

@@ -1,0 +1,18 @@
+mzyx-media-skills
+
+Original work by Nikitzu. These skills — their structure, editorial
+methodology, tool wiring, and reference bodies — are authored here for personal
+photo/video editing on headless creative stacks.
+
+Third-party material adapted:
+
+  video-shotcraft (MIT)
+    Repo: https://github.com/Vincentwei1021/video-shotcraft
+    Adapted, medium-agnostic and rewritten for real-footage editing, into:
+      - references/beat-sync.md         (librosa grid-fit BPM + render-back check)
+      - references/audio-mixing.md      (SFX vocabulary; riser -> impact -> sparkle
+                                         phrase; machine-gun-kill for repeated hits)
+    That project's Remotion motion-graphics machinery is not included; only the
+    beat-analysis and sound-design methodology informed the two files above.
+
+Everything else is original.
