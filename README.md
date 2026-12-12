@@ -34,7 +34,7 @@ Restart Claude Code afterward so the skills register.
 
 ### Requirements
 - **Kdenlive.app** — bundles `ffmpeg`, `ffprobe`, `melt` at
-  `/Applications/kdenlive.app/Contents/MacOS/`. Called directly; GUI never opens.
+  `/Applications/kdenlive.app/Contents/MacOS/`. Called directly; GUI never opens. Without Kdenlive, Homebrew's `mlt` and `ffmpeg` work the same way and are found on PATH first.
 - **darktable** — provides `darktable-cli` (photo skill only).
 - **uv** for the analysis tools, each run one-off with nothing installed globally:
   librosa (beats, onsets, sections), beat_this (live or drifting tempo, bar starts),

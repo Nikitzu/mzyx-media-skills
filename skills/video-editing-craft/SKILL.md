@@ -49,7 +49,7 @@ Picture-lock before you polish. Do not grade or sound-design a cut that may stil
 | Platform specs, aspect, safe areas, captions, codec intent | `references/delivery-specs.md` | `mlt-render.sh` presets; ffmpeg subtitle burn-in |
 | QC the finished render — verify it's actually correct | `references/export-qa.md` | ffprobe + `blackdetect`/`freezedetect`/`silencedetect`/`volumedetect`; PSNR/SSIM; contact sheet at cuts |
 
-Each reference encodes the craft *and* points at the exact command on this machine's stack. Load only the reference(s) the current pass needs — they're written to stand alone.
+Each reference encodes the craft *and* points at the exact command on this machine's stack. `<base directory>` in a command is the path shown as "Base directory for this skill" when the skill loads. Load only the reference(s) the current pass needs — they're written to stand alone.
 
 ## How to talk to the user about an edit
 

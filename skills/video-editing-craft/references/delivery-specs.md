@@ -22,7 +22,7 @@ Aspect/reframe craft → `composition-reframe.md`. Loudness targets → `audio-m
 
 Use the render helper; its default keeps source resolution at CRF 18 (perceptually transparent), correct for both 4K-horizontal and 2.7K-vertical:
 ```
-~/.claude/skills/kdenlive-video-editing/scripts/mlt-render.sh <input> <out-dir> [--quality native|master|web|1080p|720p] [--name NAME]
+"<base directory>/../kdenlive-video-editing/scripts/mlt-render.sh" <input> <out-dir> [--quality native|master|web|1080p|720p] [--name NAME]
 ```
 - **native** (default) — source resolution, CRF 18. The right answer almost always.
 - **master** — CRF 16, archival/near-lossless. Use for the *master* you keep, then derive platform versions from it.
@@ -37,7 +37,7 @@ Most social video is watched **muted** — uncaptioned content simply doesn't la
 
 1. **Transcribe.** `whisper.cpp` is installed and produces an SRT locally for free. Whisper wants 16kHz mono WAV, so extract audio first, then transcribe:
    ```
-   /Applications/kdenlive.app/Contents/MacOS/ffmpeg -i in.mp4 -ar 16000 -ac 1 audio.wav -y
+   ffmpeg -i in.mp4 -ar 16000 -ac 1 audio.wav -y
    whisper-cli -m ~/.cache/whisper-cpp/ggml-base.en.bin -f audio.wav -osrt -of subs   # -> subs.srt
    ```
    Binary is `whisper-cli`; the `base.en` model (English, fast) is expected at `~/.cache/whisper-cpp/ggml-base.en.bin`. It is not installed with whisper.cpp; download it once (148 MB, SHA-1 `137c40403d78fd54d454da0f9bd998f78703390c`):

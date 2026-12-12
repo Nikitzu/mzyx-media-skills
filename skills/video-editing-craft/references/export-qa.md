@@ -6,7 +6,7 @@ nothing about black frames, frozen frames, dropped audio, wrong duration, a
 grade that silently did nothing, or generation loss from a double-encode. The
 discipline: **decode the delivered file back and verify the pixels and samples**,
 don't trust the exit code. All checks below are plain `ffmpeg`/`ffprobe`
-(bundled at `/Applications/kdenlive.app/Contents/MacOS/`) + optional Pillow — no
+(on PATH from Homebrew, or bundled in `/Applications/kdenlive.app/Contents/MacOS/`) + optional Pillow — no
 GUI, fully headless, scriptable into the build.
 
 ## 1. Container / stream sanity (ffprobe — cheapest, run first)
@@ -14,7 +14,7 @@ GUI, fully headless, scriptable into the build.
 Confirm the file *is what you asked for* before looking at pixels:
 
 ```bash
-FFP=/Applications/kdenlive.app/Contents/MacOS/ffprobe
+FFP=$(command -v ffprobe || echo /Applications/kdenlive.app/Contents/MacOS/ffprobe)
 "$FFP" -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,duration \
       -show_entries format=duration,bit_rate -of default=nw=1 out.mp4
 ```
@@ -29,7 +29,7 @@ Run these over the whole file; each prints timestamps of offending regions.
 Zero hits = pass.
 
 ```bash
-FF=/Applications/kdenlive.app/Contents/MacOS/ffmpeg
+FF=$(command -v ffmpeg || echo /Applications/kdenlive.app/Contents/MacOS/ffmpeg)
 # black + frozen frames (dead render, stuck decode, a gap that went to black)
 "$FF" -i out.mp4 -vf "blackdetect=d=0.12:pic_th=0.98,freezedetect=n=-50dB:d=0.5" -an -f null - 2>&1 \
   | grep -E "black_start|freeze_start"
