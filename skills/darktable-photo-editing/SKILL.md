@@ -63,9 +63,9 @@ Add `--configdir /tmp/dt-run` to fully isolate from the user's config when neede
 "$DT" photo.CR2 out.jpg --style "MyLook" --style-overwrite --hq true --core --library :memory:
 ```
 
-**Batch a whole folder + multiple size variants:** use the helper:
+**Batch a whole folder + multiple size variants:** use the helper (`<base directory>` is the path shown as "Base directory for this skill" when the skill loads):
 ```
-~/.claude/skills/darktable-photo-editing/scripts/dt-export.sh <input-dir-or-file> <output-dir> [--style NAME] [--xmp FILE] [--variants web,print,social]
+"<base directory>/scripts/dt-export.sh" <input-dir-or-file> <output-dir> [--style NAME] [--xmp FILE] [--variants web,print,social]
 ```
 See the script header for variant definitions. Prefer the helper for any multi-file or multi-variant job; build raw commands only for one-offs the helper doesn't cover.
 

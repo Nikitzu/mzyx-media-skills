@@ -1,6 +1,6 @@
 # Audio & mixing — the half of video people forget
 
-Read this for the **sound pass**. Viewers tolerate imperfect picture but abandon bad audio within seconds — sound carries more of the perceived quality than the image does. Execution is `ffmpeg` (bundled at `/Applications/kdenlive.app/Contents/MacOS/ffmpeg`) for filters and loudness, and melt audio tracks for layering. Build the mix in layers, in this order.
+Read this for the **sound pass**. Viewers tolerate imperfect picture but abandon bad audio within seconds — sound carries more of the perceived quality than the image does. Execution is `ffmpeg` (on PATH, or bundled in Kdenlive.app) for filters and loudness, and melt audio tracks for layering. Build the mix in layers, in this order.
 
 ## The mix hierarchy (build in this order, each serves the one above)
 

@@ -19,7 +19,7 @@ ffmpeg -i in.mp4 -vf "waveform=intensity=0.1:mode=column" -frames:v 1 wave.png
 # vectorscope (hue/saturation) — the diagonal line toward the upper-left is the SKIN-TONE line
 ffmpeg -i in.mp4 -vf "vectorscope=mode=color3" -frames:v 1 vector.png
 ```
-(`ffmpeg` is bundled at `/Applications/kdenlive.app/Contents/MacOS/ffmpeg`.) What to look for:
+(`ffmpeg` on PATH, or bundled in Kdenlive.app.) What to look for:
 - **Waveform**: signal should generally span without clipping highlights (flat-topped at the ceiling = blown) or crushing shadows (mashed at the floor = lost detail), unless that's an intentional look.
 - **Vectorscope**: skin tones of all ethnicities fall along the same **skin-tone line** (toward magenta/orange). If faces sit off that line, white balance is off — fix it in the balance step.
 
@@ -85,10 +85,20 @@ because the HDR signal was never tonemapped down. Detect it from the container:
 `color_transfer` of `smpte2084` (PQ) or `arib-std-b67` (HLG) = HDR source →
 tonemap it *before* grading, or every grade fights a broken base:
 
+Homebrew's ffmpeg has no `zscale`, so the usual `zscale,tonemap,zscale` chain fails
+here. Generate a LUT that does the same job (PQ or HLG curve, Hable highlight
+roll-off, BT.709 out) and apply it with `lut3d`:
+
 ```bash
--vf "zscale=t=linear:npl=100,tonemap=hable,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
+uv run --with numpy python "<base directory>/scripts/hdr-to-sdr-lut.py" --transfer pq --peak 1000 hdr.cube   # or --transfer hlg
+ffmpeg -i in.mp4 -vf "lut3d=hdr.cube,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv,format=yuv420p" -c:v libx264 -crf 16 sdr.mp4
 ```
-(`tonemap=hable` is a good default; `mobius` preserves more highlight detail.)
+Measured on a PQ test clip: each level from black to 4000 nits landed within 0.005
+of the expected value, and HDR reference white (203 nits) lands at 71% of SDR white.
+`--peak` is the mastering peak: raise it if highlights clip, lower it if the image
+looks dim. Keep `setparams`: without it the output carries no BT.709 tags and players guess.
+The LUT converts the transfer curve only; a BT.2020 to 709 gamut matrix made real DJI
+footage oversaturated.
 Note: a container tag can also *lie* the other way — footage tagged `bt709` that
 is actually log (DJI D-Log M is the classic case). Trust an A/B test on one
 reference frame over the tag when the image looks flat but the tag says SDR.

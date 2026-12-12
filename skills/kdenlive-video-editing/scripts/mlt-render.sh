@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # mlt-render.sh — render a Kdenlive/MLT project (or a single media file) to H.264
-# using the melt engine bundled inside Kdenlive.
+# using melt from PATH (Homebrew), or the copy bundled inside Kdenlive.
 #
 # DEFAULT BEHAVIOUR: keep the SOURCE resolution (no rescale). This is what you want for
 # 4K horizontal and 2.7K vertical footage — CRF quality encoding adapts to any resolution,
@@ -21,8 +21,8 @@
 
 set -euo pipefail
 
-MELT="/Applications/kdenlive.app/Contents/MacOS/melt"
-[ -x "$MELT" ] || { echo "melt not found at $MELT" >&2; exit 1; }
+MELT="$(command -v melt || echo /Applications/kdenlive.app/Contents/MacOS/melt)"
+[ -x "$MELT" ] || { echo "melt not found: install it (brew install mlt) or Kdenlive" >&2; exit 1; }
 
 INPUT="${1:-}"; OUTDIR="${2:-}"
 [ -n "$INPUT" ] && [ -n "$OUTDIR" ] || { echo "usage: mlt-render.sh <input> <output-dir> [--quality ...] [--name ...]" >&2; exit 2; }

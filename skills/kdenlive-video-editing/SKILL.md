@@ -10,9 +10,9 @@ Kdenlive is the user's free NLE. This skill drives its **headless render engine*
 ## Binary
 
 ```
-MELT="/Applications/kdenlive.app/Contents/MacOS/melt"
+MELT="$(command -v melt || echo /Applications/kdenlive.app/Contents/MacOS/melt)"
 ```
-Verified: melt 7.39.0, runs standalone. `ffmpeg` is bundled alongside it at the same path if you need raw probing.
+melt from PATH (Homebrew `mlt`, 7.40 on this Mac) or the copy inside Kdenlive.app; either runs standalone. Use `ffmpeg`/`ffprobe` from PATH the same way. Homebrew's ffmpeg has no `zscale` or `vidstab`; melt's `vidstab` filter is available.
 
 ## CRITICAL rules
 
@@ -32,8 +32,9 @@ Use A for simple jobs; reach for B when tracks overlap or the edit has more than
 
 ## Exporting (the common case) → use the helper
 
+`<base directory>` is the path shown as "Base directory for this skill" when the skill loads.
 ```
-~/.claude/skills/kdenlive-video-editing/scripts/mlt-render.sh <input.kdenlive|.mlt|media> <output-dir> [--quality native|master|web|1080p|720p] [--name NAME]
+"<base directory>/scripts/mlt-render.sh" <input.kdenlive|.mlt|media> <output-dir> [--quality native|master|web|1080p|720p] [--name NAME]
 ```
 - `native` (default) — source resolution, CRF 18, high quality. Correct for 4K and 2.7K vertical.
 - `master` — source resolution, CRF 16, archival.
