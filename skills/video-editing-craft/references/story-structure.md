@@ -8,7 +8,7 @@ You cannot make good editorial decisions about footage you haven't seen. Before 
 - **Watch it / sample it.** Extract frames so you can actually see the content, and (for spoken footage) get a transcript so you can edit on the words:
   ```
   ffmpeg -i in.mp4 -vf fps=1/2 frames/%03d.jpg          # one frame every 2s to survey content
-  ffmpeg -i in.mp4 -vf "select='gt(scene,0.4)',showinfo" -vsync vfr scenes/%03d.jpg   # frames at scene changes
+  ffmpeg -i in.mp4 -vf "select='gt(scene,0.1)',showinfo" -vsync vfr scenes/%03d.jpg   # frames at scene changes
   ```
   (`ffmpeg` is bundled in Kdenlive.app.) Seeing frames costs image tokens but makes every downstream decision real instead of guessed.
 - **Log selects.** Note the best moments, the usable takes, the strongest line readings, the sync points, the energy peaks. The edit is built *from* the selects, not from the raw tape in order.
@@ -23,6 +23,30 @@ Lay selects in the order that tells the story, with **zero attention to pacing f
 ```
 "$MELT" sel1.mp4 sel2.mp4 sel3.mp4 -consumer avformat:assembly.mp4 vcodec=libx264 crf=18 acodec=aac
 ```
+
+### Cutting on words (talking head, interview, voiceover)
+
+A radio edit needs each word's start and end to the frame. Transcript timestamps are not good enough for that. Measured on speech with known phrase edges: whisper.cpp and faster-whisper placed phrase edges 0.2 to 1 s off, often stretching the last word into the pause. whisperX aligns every word to the audio and placed phrase starts within 22 ms and ends 40 to 100 ms early:
+
+```python
+# uv run --with whisperx --python 3.11 python words.py
+import whisperx
+audio = whisperx.load_audio("audio.wav")
+r = whisperx.load_model("base.en", "cpu", compute_type="int8").transcribe(audio, batch_size=4)
+am, meta = whisperx.load_align_model(language_code="en", device="cpu")
+words = [w for s in whisperx.align(r["segments"], am, meta, audio, "cpu")["segments"] for w in s["words"] if "start" in w]
+# each w: {"word", "start", "end", "score"}
+```
+
+The first run downloads about 400 MB of models and took 47 s; later runs are faster. Pad every out point by 100 to 150 ms so the last sound of a word is not clipped.
+
+For cuts at pauses only (removing dead air between sentences), no transcript is needed: ffmpeg's silence detector found every pause edge within 7 ms.
+
+```bash
+ffmpeg -i audio.wav -af silencedetect=noise=-35dB:d=0.25 -f null - 2>&1 | grep -E "silence_(start|end)"
+```
+
+Raise `noise` toward -30 dB for a noisy room, and lengthen `d` to keep natural breaths. Both were measured on clean synthetic speech; a noisy room or music under the voice will be worse, so listen to every cut.
 
 ## The hook — earn the first 3 seconds
 

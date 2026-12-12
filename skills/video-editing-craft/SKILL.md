@@ -40,7 +40,9 @@ Picture-lock before you polish. Do not grade or sound-design a cut that may stil
 |---|---|---|
 | What to keep, what order, the hook & arc | `references/story-structure.md` | melt trim/concat (kdenlive skill) |
 | When/how to cut, pacing, transitions | `references/editing-rhythm.md` | melt `-mix`, in/out, MLT XML |
-| Cutting to a music grid, frame-accurate beat sync | `references/beat-sync.md` | librosa grid-fit + `beatF()` → melt/ffmpeg cut frames |
+| Cutting to a music grid, frame-accurate beat sync | `references/beat-sync.md` | librosa grid-fit + `beatF()` → melt/ffmpeg cut frames; beat_this for live or drifting tempo and bar starts; librosa onsets and sections |
+| Finding the shots in raw footage | `references/editing-rhythm.md` (scene detection) | PySceneDetect `detect-hist` |
+| Cutting talking footage on words or pauses | `references/story-structure.md` (cutting on words) | whisperX word alignment; ffmpeg `silencedetect` |
 | Exposure, contrast, mood, shot matching, looks/LUTs | `references/color-grading.md` | melt `avfilter.eq/colorbalance/curves/lut3d` (`av.` prefix!) |
 | Dialogue clarity, loudness, music ducking, ambience | `references/audio-mixing.md` | ffmpeg `loudnorm`/`afftdn`/sidechain; melt audio tracks |
 | Framing, shot sizes, horizontal↔vertical reframe | `references/composition-reframe.md` | melt `avfilter.crop` + profile (see kdenlive `references/mlt-xml.md`) |

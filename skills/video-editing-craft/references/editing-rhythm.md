@@ -22,10 +22,24 @@ than a threshold:
 "$FF" -i in.mp4 -vf "select='gt(scene,0.3)',metadata=print:file=-" -an -f null - 2>&1 \
   | grep -E "pts_time|scene_score"
 ```
-Threshold guide: **0.2** sensitive (catches subtle changes, more false hits),
-**0.3** balanced, **0.45** conservative (only hard cuts / big motion). Enforce a
-minimum spacing (e.g. drop hits closer than ~0.4s) so one busy moment doesn't
-spray cuts. These are *candidate* boundaries — the machine finds where something
+Measured on a test video with known cuts: at **0.3** ffmpeg missed one of four
+hard cuts, and at any threshold down to 0.05 it missed a dissolve and a cut
+between two shots of similar colour. It gave no false hits on heavy motion. So
+use it only as a quick pass, at **0.1**, and drop hits closer than ~0.4 s.
+
+For a real list of shots use PySceneDetect's histogram detector, which found all
+four hard cuts, the similar-colour cut and the dissolve (marked twice inside the
+fade) on the same video, with no false hits:
+
+```bash
+uv run --with scenedetect --with opencv-python-headless --python 3.11 \
+  scenedetect -i in.mp4 -o shots detect-hist list-scenes -n
+# prints a scene table and a comma-separated list of cut timecodes
+```
+
+`detect-adaptive` caught the dissolve but missed the similar-colour cut;
+`detect-hash` gave false hits on fast motion. Both runs were on synthetic test
+patterns, so check real footage against a contact sheet. These are *candidate* boundaries — the machine finds where something
 changed; you still apply the Rule of Six below to decide which are real cuts and
 exactly which frame. Pull an evidence frame ±0.2s around each hit into a contact
 sheet to eyeball before committing.

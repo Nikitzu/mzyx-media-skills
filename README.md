@@ -36,8 +36,13 @@ Restart Claude Code afterward so the skills register.
 - **Kdenlive.app** — bundles `ffmpeg`, `ffprobe`, `melt` at
   `/Applications/kdenlive.app/Contents/MacOS/`. Called directly; GUI never opens.
 - **darktable** — provides `darktable-cli` (photo skill only).
-- **uv** — beat-sync only; librosa/scipy run one-off via
-  `uv run --with librosa --with scipy --python 3.11 script.py`.
+- **uv** for the analysis tools, each run one-off with nothing installed globally:
+  librosa (beats, onsets, sections), beat_this (live or drifting tempo, bar starts),
+  PySceneDetect (shot detection) and whisperX (word timing for cuts), e.g.
+  `uv run --with librosa --with scipy --python 3.11 script.py`. beat_this and
+  whisperX download their models (about 80 MB and 400 MB) on first use.
+- **whisper.cpp** (`whisper-cli`) for subtitles, with its model downloaded once
+  (see `delivery-specs.md`).
 
 ## Layout
 
@@ -48,7 +53,7 @@ skills/
 │   └── references/
 │       ├── story-structure.md      # selects, spine, assembly order, the hook
 │       ├── editing-rhythm.md       # cut on motion, Rule of Six, J/L-cuts, pacing
-│       ├── beat-sync.md            # librosa grid-fit BPM, whole-bar cuts, render-back ≤3f
+│       ├── beat-sync.md            # librosa grid-fit BPM, beat_this, onsets, sections, render-back ≤3f
 │       ├── audio-mixing.md         # mix hierarchy, ducking, LUFS, SFX vocab, riser→impact→sparkle
 │       ├── color-grading.md        # balance→primary→match→secondary→look
 │       ├── composition-reframe.md  # shot sizes, 180°, horizontal↔vertical reframe

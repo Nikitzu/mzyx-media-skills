@@ -40,7 +40,11 @@ Most social video is watched **muted** — uncaptioned content simply doesn't la
    /Applications/kdenlive.app/Contents/MacOS/ffmpeg -i in.mp4 -ar 16000 -ac 1 audio.wav -y
    whisper-cli -m ~/.cache/whisper-cpp/ggml-base.en.bin -f audio.wav -osrt -of subs   # -> subs.srt
    ```
-   Binary is `whisper-cli`; the `base.en` model lives at `~/.cache/whisper-cpp/ggml-base.en.bin` (English, fast). For other languages or higher accuracy, download a larger/multilingual model (e.g. `ggml-small.bin`) from huggingface.co/ggerganov/whisper.cpp and point `-m` at it. Always sanity-check the SRT — auto-transcripts need a proofread pass before burn-in.
+   Binary is `whisper-cli`; the `base.en` model (English, fast) is expected at `~/.cache/whisper-cpp/ggml-base.en.bin`. It is not installed with whisper.cpp; download it once (148 MB, SHA-1 `137c40403d78fd54d454da0f9bd998f78703390c`):
+   ```
+   mkdir -p ~/.cache/whisper-cpp && curl -L -o ~/.cache/whisper-cpp/ggml-base.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin
+   ```
+   Subtitle timing from whisper.cpp is fine for captions but too loose for cutting; for cuts on words see story-structure.md. For other languages or higher accuracy, download a larger/multilingual model (e.g. `ggml-small.bin`) from huggingface.co/ggerganov/whisper.cpp and point `-m` at it. Always sanity-check the SRT — auto-transcripts need a proofread pass before burn-in.
 2. **Soft subtitles** (toggleable, preferred for YouTube which renders uploaded tracks) — mux the SRT as a track:
    ```
    ffmpeg -i in.mp4 -i subs.srt -c copy -c:s mov_text -metadata:s:s:0 language=eng out.mp4
