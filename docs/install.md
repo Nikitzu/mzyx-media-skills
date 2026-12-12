@@ -19,7 +19,8 @@ Restart Claude Code, or run `/reload-plugins`.
 
 - **Kdenlive** for video. It bundles `melt`, `ffmpeg` and `ffprobe`; the app never opens.
 - **darktable** for photos, through `darktable-cli`.
-- **uv** for beat sync only.
+- **uv** for the analysis tools (beat and section detection, shot detection, word timing). They run on demand and download their models on first use.
+- **whisper.cpp** for subtitles.
 
 ## How the skills work together
 

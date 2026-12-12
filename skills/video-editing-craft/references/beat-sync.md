@@ -32,6 +32,25 @@ print(f"BPM={bpm:.2f}  t0={t0:.4f}s  T={T:.5f}s  resid ±{np.abs(residual).max()
 
 **Acceptance:** residual ≤ ±15 ms (half a frame at 30fps) → machine/programmed drums, grid is trustworthy. Large residual → a live/variable-tempo track; fit in segments, each with its own `t0`/`T`. For vocal-heavy or dense arrangements where `beat_track` wanders, split percussion first with `librosa.effects.hpss` and analyze that.
 
+### When the check fails: beat_this
+
+A residual far over ±15 ms means librosa's beat sequence itself is wrong, not just its tempo. Measured on a track sliding from 110 to 135 BPM: `beat_track` locked onto double time (245 BPM) and the fit missed by 659 ms. Do not fit segments by hand; run beat_this, a neural beat and downbeat tracker (CPJKU, MIT):
+
+```python
+# uv run --with beat-this --with librosa --with soundfile --python 3.11 python beats.py
+from beat_this.inference import File2Beats
+beats, downbeats = File2Beats(checkpoint_path="final0", device="cpu", dbn=False)("bgm.mp3")
+```
+
+Measured on test tracks with known beats: every beat and every downbeat found, mean error 7 ms on steady drums and 12 ms on the drifting track, 1 to 4 s per song on CPU. The first run downloads a 78 MB model. Its times sit on a 20 ms grid, under one frame at 30 fps. It also returns **downbeats**, the bar starts, so no counting of beat numbers by hand.
+
+Use beat_this when the residual check fails, when the music is live or changes tempo, or when bar starts matter. On steady programmed drums librosa is as accurate and needs no model, so it stays the first step. On a real song the two agreed on only 67% of beats, so when they disagree, render clicks on both and listen before choosing:
+
+```python
+clicks = librosa.clicks(times=beats, sr=sr, length=len(y), click_freq=1500)
+sf.write("check.wav", 0.7 * y + 0.5 * clicks, sr)   # load y at sr=44100; one file per tracker, listen to both
+```
+
 **Bars, not just beats.** Cut boundaries usually want *downbeats* (every 4th beat in 4/4), and shot lengths want whole-bar multiples so the piece breathes on the grid: `bar = 4 * T`. Longer holds = 2 or 3 bars. (The KF reel used bar = 1.674s; 2-bar shots = 3.348s.)
 
 ## 2. Locate the kick / accent beats — where the big hits pin
@@ -54,6 +73,21 @@ Two products for the plan:
 - **Top-hit beat list** — pin the 2–3 loudest slams here.
 
 **Gotcha (measured):** a big hit was pinned to a half-beat (b52.5) while the strongest kick was on the integer beat (b52) → render-back showed +5.75f error. Strong-drum accents are almost always on integer beats; only pin off-beat with env data to back it, never by ear.
+
+## 2b. Onsets and sections: cuts that are not on the beat
+
+Two more librosa reads for the edit plan, no extra install:
+
+```python
+onsets = librosa.onset.onset_detect(y=y, sr=sr, units="time")   # every hit: snare, vocal entry, a stab
+chroma = librosa.feature.chroma_cqt(y=y, sr=sr)
+mfcc = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=13)
+feat = np.vstack([librosa.util.normalize(chroma, axis=1), librosa.util.normalize(mfcc, axis=1)])
+starts = librosa.frames_to_time(librosa.segment.agglomerative(feat, k), sr=sr)   # k = number of sections you expect
+```
+
+- **Onsets** found all 162 hits of a test pattern within 30 ms (median 11 ms). Use them for a cut on a vocal entry or a fill, which the beat grid does not see.
+- **Sections** found both changes of a three part test track within 40 ms. Pick `k` by ear or from the song's form (intro, verse, chorus...): too high a `k` splits a section in two. The section starts are where the big structural cuts go.
 
 ## 3. Express the timeline in beat numbers, not raw frames
 
@@ -92,4 +126,4 @@ Any over-threshold cut → adjust its beat number / frame offset in step 3, re-r
 ## Tool notes
 - librosa/scipy: `uv run --with librosa --with scipy --python 3.11 script.py`.
 - Vocal/complex tracks drift → `librosa.effects.hpss` to isolate percussion before fitting.
-- Variable-tempo (DJ transitions, accelerando) → segment and fit each part separately.
+- Variable-tempo (DJ transitions, accelerando, live) or a failed residual check → beat_this (above).
