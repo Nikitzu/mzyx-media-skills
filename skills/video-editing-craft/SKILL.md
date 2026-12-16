@@ -45,7 +45,7 @@ Picture-lock before you polish. Do not grade or sound-design a cut that may stil
 | Cutting talking footage on words or pauses | `references/story-structure.md` (cutting on words) | whisperX word alignment; ffmpeg `silencedetect` |
 | Exposure, contrast, mood, shot matching, looks/LUTs | `references/color-grading.md` | melt `avfilter.eq/colorbalance/curves/lut3d` (`av.` prefix!) |
 | Dialogue clarity, loudness, music ducking, ambience | `references/audio-mixing.md` | ffmpeg `loudnorm`/`afftdn`/sidechain; melt audio tracks |
-| Framing, shot sizes, horizontal↔vertical reframe | `references/composition-reframe.md` | melt `avfilter.crop` + profile (see kdenlive `references/mlt-xml.md`) |
+| Framing, shot sizes, horizontal↔vertical reframe | `references/composition-reframe.md` | melt `avfilter.crop` + profile (see kdenlive `references/mlt-xml.md`); `scripts/jev-reframe.py` to follow a moving subject |
 | Platform specs, aspect, safe areas, captions, codec intent | `references/delivery-specs.md` | `mlt-render.sh` presets; ffmpeg subtitle burn-in |
 | QC the finished render — verify it's actually correct | `references/export-qa.md` | ffprobe + `blackdetect`/`freezedetect`/`silencedetect`/`volumedetect`; PSNR/SSIM; contact sheet at cuts |
 
