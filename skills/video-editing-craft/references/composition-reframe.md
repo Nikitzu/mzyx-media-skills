@@ -46,6 +46,17 @@ Crop a centered 9:16 slice out of a 3840×2160 (4K) frame — width = 2160 × 9/
 ```
 Move `av.x` toward 0 to favor a left-framed subject, toward (3840−1215) for a right-framed one. The cropped window scales to the vertical profile automatically. (Same idea for 1:1 or 4:5 — set the profile, crop a matching window.)
 
+**Following a moving subject (drone shots, people walking).** A fixed `av.x` loses a subject that crosses the frame. `scripts/jev-reframe.py` asks TypeSafe's Jev where the subject is (a Box question) in a frame every 0.5 s, and moves the crop window along a line between those points:
+
+```bash
+python3 "<base directory>/scripts/jev-reframe.py" clip.mp4 "the boat" --aspect 9:16 --out clip-vertical.mp4
+# prints the ffmpeg crop filter too, for a melt or ffmpeg build of your own
+```
+
+Measured on a test clip with a known path: Box put the subject's centre within 0.01 of the frame width, and the subject stayed at 0.47 to 0.52 of the vertical frame for the whole pass. Write the subject the way it looks ("the red rectangle", "the white boat"), not where you think it is: a wrong detail ("on the grass" for something above the grass) makes Jev's "is it visible?" check say no, and the crop then holds still rather than chase a guess. Frames where the subject is missing or unsure (a cut, the subject leaving frame) also hold the last position. Use `--smooth 1` or more if real footage makes the box jitter, `--every` lower for fast movers.
+
+Costs and limits: one request per sampled frame, about 3,900 input tokens each (a 60 s clip at 0.5 s is 120 requests). Frames leave the machine for TypeSafe. Box is a TypeSafe preview feature, so check a contact sheet of the result. Needs `TYPESAFE_API_KEY` or the keychain item `typesafe-api-key`.
+
 **When cropping loses too much** (e.g. two people at opposite edges of a wide), the alternatives: a **blurred-background fill** (source centered at full width over a blurred, scaled copy of itself filling the vertical frame) — acceptable for talking-head/social; or **letterbox** (fit whole frame, bars top/bottom) — honest but wastes screen on mobile. Prefer a smart crop; fall back to blur-fill; letterbox last.
 
 ## Safe areas & title placement
