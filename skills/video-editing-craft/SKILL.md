@@ -1,6 +1,9 @@
 ---
 name: video-editing-craft
 description: Use this whenever you are editing, assembling, cutting, structuring, color-grading, mixing, or finishing a VIDEO and want it to be GOOD, not just technically rendered. This is the editorial judgment layer — how a professional editor thinks about story, pacing, when to cut, how to grade for mood, how to mix sound, how to frame and reframe, and how to finish for a platform. Trigger it on "make this video good", "edit this footage", "put these clips together", "what's the best way to cut this", "grade this for a cinematic look", "this edit feels off", "tighten this", "make it punchy", "fix the pacing", or any creative video decision, even when the user only names a mechanical task. It pairs with the tool skills (kdenlive-video-editing drives melt, darktable for stills) which are the HANDS; this skill is the BRAIN and EYE that decides what the hands should do and why. Consult it before reaching for melt or ffmpeg parameters so the result reflects craft, not random parameter nudging.
+metadata:
+  requires:
+    - Nikitzu/kdenlive-video-editing
 ---
 
 # Video editing craft — thinking like a professional editor
