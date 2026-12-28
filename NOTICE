@@ -6,7 +6,7 @@ photo/video editing on headless creative stacks.
 
 Third-party material adapted:
 
-  video-shotcraft (MIT)
+  video-shotcraft (Apache-2.0, full text in LICENSE-video-shotcraft)
     Repo: https://github.com/Vincentwei1021/video-shotcraft
     Adapted, medium-agnostic and rewritten for real-footage editing, into:
       - references/beat-sync.md         (librosa grid-fit BPM + render-back check)
